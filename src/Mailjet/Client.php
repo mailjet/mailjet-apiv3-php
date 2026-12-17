@@ -197,17 +197,23 @@ class Client
     }
 
     /**
-     * Sets if we need to use https or http protocol while using API Url.
+     * Kept for backward compatibility only. The Mailjet API is HTTPS-only, so
+     * every request is sent over HTTPS whatever is passed here.
      *
-     * @param  bool|mixed $bIsSecured True use https / false use http
-     * @return bool true if we set value false otherwise
+     * @deprecated since 2.1.0. Plain HTTP is no longer supported; passing false
+     *             is ignored and triggers an E_USER_DEPRECATED notice.
+     *
+     * @param  bool|mixed $bIsSecured true to use HTTPS (the only supported value)
+     * @return bool true when HTTPS is (still) in use, false otherwise
      */
     public function setSecureProtocol($bIsSecured = null): bool
     {
-        if (\is_bool($bIsSecured)) {
-            $this->secure = $bIsSecured;
-
+        if (true === $bIsSecured) {
             return true;
+        }
+
+        if (false === $bIsSecured) {
+            self::warnInsecureIgnored('Client::setSecureProtocol(false)');
         }
 
         return false;
@@ -300,9 +306,52 @@ class Client
      */
     private function getApiUrl(): string
     {
-        $h = true === $this->secure ? 'https' : 'http';
+        return sprintf('https://%s/%s/', self::normalizeHost($this->url), $this->version);
+    }
 
-        return sprintf('%s://%s/%s/', $h, $this->url, $this->version);
+    /**
+     * Validate the configured API host and drop an explicit https:// prefix.
+     * Any other scheme (http://, ftp://, ...) is rejected: the SDK only talks
+     * to the Mailjet API over HTTPS.
+     *
+     * @param string $url host, optionally prefixed with https://
+     *
+     * @throws \InvalidArgumentException when the host carries a non-HTTPS scheme or is empty
+     *
+     * @return string host (and optional port/path) without scheme or trailing slash
+     */
+    private static function normalizeHost(string $url): string
+    {
+        $host = trim($url);
+
+        if (1 === preg_match('#^([a-z][a-z0-9+.\-]*):(//)?#i', $host, $m)) {
+            if ('https' !== strtolower($m[1]) || '' === ($m[2] ?? '')) {
+                throw new \InvalidArgumentException(sprintf('Insecure or unsupported API URL scheme "%s": the Mailjet API only accepts HTTPS.', $m[1]));
+            }
+
+            $host = substr($host, \strlen($m[0]));
+        }
+
+        $host = rtrim($host, '/');
+
+        if ('' === $host) {
+            throw new \InvalidArgumentException('The Mailjet API URL must not be empty.');
+        }
+
+        return $host;
+    }
+
+    /**
+     * Notify callers that a request for plain HTTP was ignored.
+     *
+     * @param string $source what asked for HTTP
+     */
+    private static function warnInsecureIgnored(string $source): void
+    {
+        @trigger_error(
+            sprintf('%s is deprecated and ignored since mailjet-apiv3-php 2.1.0: the Mailjet API is HTTPS-only.', $source),
+            \E_USER_DEPRECATED
+        );
     }
 
     /**
@@ -359,7 +408,10 @@ class Client
         }
 
         $this->url = (string)($options['url'] ?? Config::MAIN_URL);
-        $this->secure = $options['secured'] ?? Config::SECURED;
+        if (false === ($options['secured'] ?? null)) {
+            self::warnInsecureIgnored('The "secured" => false option');
+        }
+        $this->secure = true;
         $this->call = $options['call'] ?? true;
         $this->changed = true;
     }
@@ -381,9 +433,7 @@ class Client
             $this->call = $this->settings['call'];
         }
 
-        if (isset($this->settings['secured']) && \is_bool($this->settings['secured'])) {
-            $this->secure = $this->settings['secured'];
-        }
+        $this->secure = true;
 
         $this->changed = false;
     }
@@ -399,7 +449,10 @@ class Client
         $this->settings['url'] = $settings['url'] ?? $this->url;
         $this->settings['version'] = $settings['version'] ?? $this->version;
         $this->settings['call'] = $call;
-        $this->settings['secured'] = $settings['secured'] ?? $this->secure;
+        if (false === ($settings['secured'] ?? null)) {
+            self::warnInsecureIgnored('The "secured" => false setting');
+        }
+        $this->settings['secured'] = true;
 
         $this->changed = false;
     }
