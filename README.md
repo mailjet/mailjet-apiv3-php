@@ -93,6 +93,30 @@ $mj = new Client($apikey, $apisecret, true, [], $httpClient);
 
 You can also inject PSR-17 request and stream factories as the 6th and 7th constructor arguments if needed.
 
+### Deprecated resources
+
+Mailjet has deprecated the legacy Newsletter and statistics endpoints. The matching `Resources` properties are marked `@deprecated`, so IDEs and static analysers (PHPStan, Psalm) flag their use. They still work for now; switch to the replacements:
+
+| Deprecated | Use instead |
+|---|---|
+| `$Newsletter`, `$NewsletterSchedule`, `$NewsletterStatus`, `$NewsletterSend`, `$NewsletterTest`, `$NewsletterDetailcontent` | `$Campaigndraft`, `$CampaigndraftSchedule`, `$CampaigndraftStatus`, `$CampaigndraftSend`, `$CampaigndraftTest`, `$CampaigndraftDetailcontent` |
+| `$Apikeytotals`, `$Campaigngraphstatistics`, `$Campaignstatistics`, `$Graphstatistics`, `$Liststatistics`, `$Messagestatistics`, `$Openstatistics`, `$Senderstatistics` | `$Statcounters` |
+| `$Domainstatistics` | `$StatisticsRecipientesp` |
+
+Example: per-campaign counters with `statcounters` instead of `campaignstatistics`:
+
+```php
+$response = $mj->get(Resources::$Statcounters, [
+    'filters' => [
+        'SourceId' => $campaignId,
+        'CounterSource' => 'Campaign',
+        'CounterTiming' => 'Message',
+        'CounterResolution' => 'Lifetime',
+    ],
+]);
+$response->success() && var_dump($response->getData());
+```
+
 ### Authentication
 
 The Mailjet Email API uses your API and Secret keys for authentication. [Grab][api_credential] and save your Mailjet API credentials.
