@@ -130,6 +130,32 @@ final class MailjetApiv3Test extends TestCase
         $this->assertSuccess(false, $ret);
     }
 
+    public function testHttpsIsAlwaysUsed()
+    {
+        // DE-11773: "secured" => false is ignored, HTTPS is always used
+        $client = @new Client($this->publicKey, $this->secretKey, false, ['secured' => false]);
+        $this->assertUrl('/REST/contact', $client->get(Resources::$Contact));
+
+        $this->assertUrl('/REST/contact', @$client->get(Resources::$Contact, [], ['secured' => false]));
+
+        $this->assertFalse(@$client->setSecureProtocol(false));
+        $this->assertUrl('/REST/contact', $client->get(Resources::$Contact));
+    }
+
+    public function testHttpsPrefixInCustomUrlIsAccepted()
+    {
+        $client = new Client($this->publicKey, $this->secretKey, false, ['url' => 'https://api.mailjet.com/']);
+        $this->assertUrl('/REST/contact', $client->get(Resources::$Contact));
+    }
+
+    public function testInsecureCustomUrlIsRejected()
+    {
+        $client = new Client($this->publicKey, $this->secretKey, false, ['url' => 'http://api.mailjet.com']);
+
+        $this->expectException(\InvalidArgumentException::class);
+        $client->get(Resources::$Contact);
+    }
+
     public function testCustomHttpClient()
     {
         $httpClient = new \GuzzleHttp\Client();

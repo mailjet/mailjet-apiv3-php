@@ -137,7 +137,7 @@ final class ClientTest extends TestCase
             ->withArgs(function ($auth, $method, $url, $filters, $body, $contentType, $httpClient, $requestFactory, $streamFactory) {
                 return $auth === ['testkey', 'testsecret']
                     && $method === 'DELETE'
-                    && $url === 'http://api.mailjet.com/v3/REST/testresource4'
+                    && $url === 'https://api.mailjet.com/v3/REST/testresource4'
                     && $filters === ['fkey4' => 'fvalue4']
                     && $body === ['bkey4' => 'bvalue4']
                     && $contentType === 'application/json'
@@ -164,8 +164,9 @@ final class ClientTest extends TestCase
         $result = $this->client->setSecureProtocol(true);
         $this->assertTrue($result);
 
+        // DE-11773: HTTP is no longer supported, false is ignored
         $result = $this->client->setSecureProtocol(false);
-        $this->assertTrue($result);
+        $this->assertFalse($result);
 
         $result = $this->client->setSecureProtocol(null);
         $this->assertFalse($result);
