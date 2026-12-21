@@ -27,6 +27,9 @@ class Resources
     public static array $Aggregategraphstatistics = ['aggregategraphstatistics', ''];
     public static array $Apikey = ['apikey', ''];
     public static array $Apikeyaccess = ['apikeyaccess', ''];
+    /**
+     * @deprecated the Mailjet API deprecated this endpoint; use Resources::$Statcounters instead.
+     */
     public static array $Apikeytotals = ['apikeytotals', ''];
     public static array $Apitoken = ['apitoken', ''];
     public static array $Axtesting = ['axtesting', ''];
@@ -42,8 +45,14 @@ class Resources
     public static array $CampaigndraftSend = ['campaigndraft', 'send'];
     public static array $CampaigndraftTest = ['campaigndraft', 'test'];
     public static array $CampaigndraftDetailcontent = ['campaigndraft', 'detailcontent'];
+    /**
+     * @deprecated the Mailjet API deprecated this endpoint; use Resources::$Statcounters instead.
+     */
     public static array $Campaigngraphstatistics = ['campaigngraphstatistics', ''];
     public static array $Campaignoverview = ['campaignoverview', ''];
+    /**
+     * @deprecated the Mailjet API deprecated this endpoint; use Resources::$Statcounters instead.
+     */
     public static array $Campaignstatistics = ['campaignstatistics', ''];
     public static array $Clickstatistics = ['clickstatistics', ''];
     public static array $Contact = ['contact', '', 'normalizer' => ContactNormalizer::class];
@@ -65,37 +74,73 @@ class Resources
     public static array $Csvimport = ['csvimport', ''];
     public static array $Dns = ['dns', ''];
     public static array $DnsCheck = ['dns', 'check'];
+    /**
+     * @deprecated the Mailjet API deprecated this endpoint; use Resources::$StatisticsRecipientesp instead.
+     */
     public static array $Domainstatistics = ['domainstatistics', ''];
     public static array $Eventcallbackurl = ['eventcallbackurl', ''];
     public static array $Geostatistics = ['geostatistics', ''];
+    /**
+     * @deprecated the Mailjet API deprecated this endpoint; use Resources::$Statcounters instead.
+     */
     public static array $Graphstatistics = ['graphstatistics', ''];
     public static array $Listrecipient = ['listrecipient', ''];
     public static array $Listrecipientstatistics = ['listrecipientstatistics', ''];
+    /**
+     * @deprecated the Mailjet API deprecated this endpoint; use Resources::$Statcounters instead.
+     */
     public static array $Liststatistics = ['liststatistics', ''];
     public static array $Message = ['message', ''];
     public static array $Messagehistory = ['messagehistory', ''];
     public static array $Messageinformation = ['messageinformation', ''];
     public static array $Messagesentstatistics = ['messagesentstatistics', ''];
     public static array $Messagestate = ['messagestate', ''];
+    /**
+     * @deprecated the Mailjet API deprecated this endpoint; use Resources::$Statcounters instead.
+     */
     public static array $Messagestatistics = ['messagestatistics', ''];
     public static array $Metadata = ['metadata', ''];
     public static array $Metasender = ['metasender', ''];
     public static array $Myprofile = ['myprofile', ''];
+    /**
+     * @deprecated the Mailjet API deprecated this endpoint; use Resources::$Campaigndraft instead.
+     */
     public static array $Newsletter = ['newsletter', ''];
+    /**
+     * @deprecated the Mailjet API deprecated this endpoint; use Resources::$CampaigndraftSchedule instead.
+     */
     public static array $NewsletterSchedule = ['newsletter', 'schedule'];
+    /**
+     * @deprecated the Mailjet API deprecated this endpoint; use Resources::$CampaigndraftStatus instead.
+     */
     public static array $NewsletterStatus = ['newsletter', 'status'];
+    /**
+     * @deprecated the Mailjet API deprecated this endpoint; use Resources::$CampaigndraftSend instead.
+     */
     public static array $NewsletterSend = ['newsletter', 'send'];
+    /**
+     * @deprecated the Mailjet API deprecated this endpoint; use Resources::$CampaigndraftTest instead.
+     */
     public static array $NewsletterTest = ['newsletter', 'test'];
+    /**
+     * @deprecated the Mailjet API deprecated this endpoint; use Resources::$CampaigndraftDetailcontent instead.
+     */
     public static array $NewsletterDetailcontent = ['newsletter', 'detailcontent'];
     public static array $Newslettertemplate = ['newslettertemplate', ''];
     public static array $Newslettertemplatecategory = ['newslettertemplatecategory', ''];
     public static array $Openinformation = ['openinformation', ''];
+    /**
+     * @deprecated the Mailjet API deprecated this endpoint; use Resources::$Statcounters instead.
+     */
     public static array $Openstatistics = ['openstatistics', ''];
     public static array $Parseroute = ['parseroute', ''];
     public static array $Preferences = ['preferences', ''];
     public static array $Preset = ['preset', ''];
     public static array $Sender = ['sender', ''];
     public static array $SenderValidate = ['sender', 'validate'];
+    /**
+     * @deprecated the Mailjet API deprecated this endpoint; use Resources::$Statcounters instead.
+     */
     public static array $Senderstatistics = ['senderstatistics', ''];
     public static array $Template = ['template', ''];
     public static array $TemplateDetailcontent = ['template', 'detailcontent'];
