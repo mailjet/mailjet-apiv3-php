@@ -264,7 +264,7 @@ class Client
             $args['body'] = "{}";
         }
 
-        $url = $this->buildURL($resource, $action, (string)$args['id'], $args['actionid']);
+        $url = $this->buildURL($resource, $action, (string)$args['id'], (string)$args['actionid']);
 
         if ('csvdata/text:plain' === $action) {
             $contentType = 'text/plain';
@@ -339,9 +339,38 @@ class Client
             $path = '';
         }
 
-        $arrayFilter = [$path, $resource, $id, $action, $actionid];
+        $arrayFilter = [
+            $path,
+            $resource,
+            $this->encodePathSegment($id),
+            $action,
+            $this->encodePathSegment($actionid),
+        ];
 
         return $this->getApiUrl() . implode('/', array_filter($arrayFilter));
+    }
+
+    /**
+     * Percent-encode a user-supplied value so it stays a single URL path segment.
+     * Prevents path traversal ("../"), extra segments ("/"), and query/fragment
+     * injection ("?", "#"). "@" and ":" are valid in a path segment (RFC 3986)
+     * and are kept as-is so ids like contact emails stay readable.
+     *
+     * @param string $segment raw id / actionid value
+     *
+     * @return string encoded path segment
+     */
+    private function encodePathSegment(string $segment): string
+    {
+        if ('' === $segment) {
+            return '';
+        }
+
+        if ('.' === $segment || '..' === $segment) {
+            return str_replace('.', '%2E', $segment);
+        }
+
+        return strtr(rawurlencode($segment), ['%40' => '@', '%3A' => ':']);
     }
 
     /**
