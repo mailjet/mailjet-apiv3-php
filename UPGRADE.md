@@ -1,5 +1,11 @@
 # Upgrading to 2.1
 
+## Deprecated resources (DE-11028)
+
+No behaviour change. The legacy Newsletter and statistics resources in `\Mailjet\Resources` are now marked `@deprecated` (15 properties). See the "Deprecated resources" section of the README for the replacement of each one, for example `Resources::$Newsletter` → `Resources::$Campaigndraft` and `Resources::$Campaignstatistics` → `Resources::$Statcounters`.
+
+# Upgrading to 2.1
+
 ## HTTPS only (DE-11773)
 
 The Mailjet API is being restricted to HTTPS, so the SDK no longer sends plain HTTP requests.

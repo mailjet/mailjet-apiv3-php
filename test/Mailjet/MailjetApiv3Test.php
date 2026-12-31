@@ -55,6 +55,22 @@ final class MailjetApiv3Test extends TestCase
             $client->get(Resources::$Contact, ['id' => 'test@mailjet.com'])
         );
 
+        // DE-11830: id must not be able to inject path segments, query or fragment
+        $this->assertUrl(
+            '/REST/contact/..%2F..%2Fv1%2Fsend%3Fx%3D1%23f',
+            $client->get(Resources::$Contact, ['id' => '../../v1/send?x=1#f'])
+        );
+
+        $this->assertUrl(
+            '/REST/contact/%2E%2E',
+            $client->get(Resources::$Contact, ['id' => '..'])
+        );
+
+        $this->assertUrl(
+            '/REST/contactslist/5/ManageManyContacts/job%2F1%3Fa%3Db',
+            $client->get(Resources::$ContactslistManagemanycontacts, ['id' => 5, 'actionid' => 'job/1?a=b'])
+        );
+
         $this->assertHttpMethod('GET', $response);
 
         $this->assertGetAuth($response);
