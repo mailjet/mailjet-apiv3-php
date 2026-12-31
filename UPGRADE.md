@@ -4,6 +4,16 @@
 
 No behaviour change. The legacy Newsletter and statistics resources in `\Mailjet\Resources` are now marked `@deprecated` (15 properties). See the "Deprecated resources" section of the README for the replacement of each one, for example `Resources::$Newsletter` → `Resources::$Campaigndraft` and `Resources::$Campaignstatistics` → `Resources::$Statcounters`.
 
+## HTTPS only (DE-11773)
+
+The Mailjet API is being restricted to HTTPS, so the SDK no longer sends plain HTTP requests.
+
+- `Client::setSecureProtocol(false)`, `['secured' => false]` in the constructor settings and `['secured' => false]` in per-call options are ignored. HTTPS is used, an `E_USER_DEPRECATED` notice is raised, and `setSecureProtocol(false)` now returns `false`.
+- A custom `url` with a non-HTTPS scheme (e.g. `http://api.mailjet.com`) throws `\InvalidArgumentException` when a request is built. A bare host or an `https://` prefix keeps working.
+- `Config::SECURED` is deprecated and no longer read.
+
+Downstream integrations (Laravel, WordPress, Drupal, Joomla) should drop any `setSecureProtocol(false)` / `secured => false` usage.
+
 # Upgrading from v1 to v2
 
 ## Main change: Bring Your Own HTTP Client

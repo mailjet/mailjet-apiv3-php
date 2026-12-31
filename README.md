@@ -1,7 +1,7 @@
-[doc]: http://dev.mailjet.com/guides/?php#
-[ref]: http://dev.mailjet.com/reference/
+[doc]: https://dev.mailjet.com/guides/?php#
+[ref]: https://dev.mailjet.com/reference/
 [api_credential]: https://app.mailjet.com/account/apikeys
-[mailjet]: http://www.mailjet.com
+[mailjet]: https://www.mailjet.com
 [smsDashboard]:https://app.mailjet.com/sms
 
 ![alt text](https://www.mailjet.com/images/email/transac/logo_header.png "Mailjet")
@@ -115,6 +115,20 @@ $response = $mj->get(Resources::$Statcounters, [
     ],
 ]);
 $response->success() && var_dump($response->getData());
+```
+
+### HTTPS only
+
+All requests go to the Mailjet API over HTTPS. Plain HTTP is not supported:
+
+- a custom `url` setting/option may be a bare host (`api.mailjet.com`) or start with `https://`; any other scheme such as `http://` throws an `\InvalidArgumentException`;
+- the `secured` setting/option and `setSecureProtocol()` are deprecated; passing `false` is ignored and raises an `E_USER_DEPRECATED` notice.
+
+Redirects are handled by your PSR-18 client. If it follows redirects, restrict them to HTTPS, for example with Guzzle:
+
+```php
+$httpClient = new \GuzzleHttp\Client(['allow_redirects' => ['protocols' => ['https']]]);
+$mj = new Client($apikey, $apisecret, true, [], $httpClient);
 ```
 
 ### Authentication

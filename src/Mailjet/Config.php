@@ -17,6 +17,9 @@ class Config
     public const USER_AGENT = 'mailjet-apiv3-php/';
     public const MAIN_VERSION = 'v3';
     public const MAIN_URL = 'api.mailjet.com';
+    /**
+     * @deprecated since 2.1.0. The Mailjet API is HTTPS-only; this flag is no longer read.
+     */
     public const SECURED = true;
     public const SMS_VERSION = 'v4';
 }
